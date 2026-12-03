@@ -1,11 +1,13 @@
-import plotly.express as px
-import plotly.graph_objects as go
+import hmac
 import logging
+import os
 import sys
-from pathlib import Path
 import time
+from pathlib import Path
 
 import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -216,10 +218,10 @@ if pagina == "Inicio":
             y=filtrado["rate"],
             mode="lines",
             name=par,
-            line=dict(
-                color="#36D9B3",
-                width=2.5,
-            ),
+            line={
+                "color": "#36D9B3",
+                "width": 2.5,
+            },
             fill="tozeroy",
             fillcolor="rgba(54, 217, 179, 0.08)",
             hovertemplate=(
@@ -234,17 +236,17 @@ if pagina == "Inicio":
         paper_bgcolor="#131E30",
         plot_bgcolor="#131E30",
         height=420,
-        margin=dict(l=20, r=20, t=30, b=20),
+        margin={"l": 20, "r": 20, "t": 30, "b": 20},
         hovermode="x unified",
-        font=dict(color="#E5EAF4"),
-        xaxis=dict(
-            showgrid=False,
-        ),
-        yaxis=dict(
-            gridcolor="#263247",
-            title="Tipo de cambio",
-            rangemode="normal",
-        ),
+        font={"color": "#E5EAF4"},
+        xaxis={
+            "showgrid": False,
+        },
+        yaxis={
+            "gridcolor": "#263247",
+            "title": "Tipo de cambio",
+            "rangemode": "normal",
+        },
     )
 
     st.plotly_chart(
@@ -412,7 +414,7 @@ elif pagina == "Análisis de divisas":
         ],
     )
 
-    fig.update_traces(line=dict(width=2.5))
+    fig.update_traces(line={"width": 2.5})
 
     fig.add_hline(
         y=0,
@@ -426,10 +428,10 @@ elif pagina == "Análisis de divisas":
         plot_bgcolor="#131E30",
         height=450,
         hovermode="x unified",
-        margin=dict(l=20, r=20, t=30, b=20),
-        legend=dict(orientation="h"),
-        xaxis=dict(showgrid=False),
-        yaxis=dict(gridcolor="#263247"),
+        margin={"l": 20, "r": 20, "t": 30, "b": 20},
+        legend={"orientation": "h"},
+        xaxis={"showgrid": False},
+        yaxis={"gridcolor": "#263247"},
     )
 
     st.plotly_chart(fig, use_container_width=True)
@@ -468,7 +470,7 @@ elif pagina == "Análisis de divisas":
         height=350,
         bargap=0.05,
         yaxis_title="Frecuencia",
-        margin=dict(l=20, r=20, t=30, b=20),
+        margin={"l": 20, "r": 20, "t": 30, "b": 20},
     )
 
     st.plotly_chart(fig_vol, use_container_width=True)
@@ -614,7 +616,7 @@ elif pagina == "Predicciones":
                     y=historico["rate"],
                     mode="lines",
                     name="Cotización real",
-                    line=dict(color="#36D9B3", width=2.5),
+                    line={"color": "#36D9B3", "width": 2.5},
                 )
             )
 
@@ -625,12 +627,12 @@ elif pagina == "Predicciones":
                     y=[ultima, prediccion],
                     mode="lines+markers",
                     name="Random Forest",
-                    line=dict(
-                        color="#A78BFA",
-                        width=3,
-                        dash="dash",
-                    ),
-                    marker=dict(size=9),
+                    line={
+                        "color": "#A78BFA",
+                        "width": 3,
+                        "dash": "dash",
+                    },
+                    marker={"size": 9},
                 )
             )
 
@@ -641,11 +643,11 @@ elif pagina == "Predicciones":
                     y=[ultima, ultima],
                     mode="lines+markers",
                     name="Baseline",
-                    line=dict(
-                        color="#94A3B8",
-                        width=2,
-                        dash="dot",
-                    ),
+                    line={
+                        "color": "#94A3B8",
+                        "width": 2,
+                        "dash": "dot",
+                    },
                 )
             )
 
@@ -656,13 +658,13 @@ elif pagina == "Predicciones":
                 height=450,
                 title=f"Predictive Performance · {par}",
                 hovermode="x unified",
-                legend=dict(orientation="h"),
-                margin=dict(l=20, r=20, t=50, b=20),
-                xaxis=dict(showgrid=False),
-                yaxis=dict(
-                    gridcolor="#263247",
-                    title="Tipo de cambio",
-                ),
+                legend={"orientation": "h"},
+                margin={"l": 20, "r": 20, "t": 50, "b": 20},
+                xaxis={"showgrid": False},
+                yaxis={
+                    "gridcolor": "#263247",
+                    "title": "Tipo de cambio",
+                },
             )
 
             st.plotly_chart(fig, use_container_width=True)
@@ -767,8 +769,8 @@ elif pagina == "Predicciones":
         plot_bgcolor="#131E30",
         height=350,
         title="Model Benchmark",
-        margin=dict(l=20, r=20, t=50, b=20),
-        yaxis=dict(gridcolor="#263247"),
+        margin={"l": 20, "r": 20, "t": 50, "b": 20},
+        yaxis={"gridcolor": "#263247"},
     )
 
     st.plotly_chart(
@@ -811,7 +813,7 @@ elif pagina == "Predicciones":
                 y=evaluacion[columna],
                 mode="lines",
                 name=nombre,
-                line=dict(color=color, width=2),
+                line={"color": color, "width": 2},
             )
         )
 
@@ -821,10 +823,10 @@ elif pagina == "Predicciones":
         plot_bgcolor="#131E30",
         height=450,
         hovermode="x unified",
-        legend=dict(orientation="h"),
-        margin=dict(l=20, r=20, t=30, b=20),
-        xaxis=dict(title="Fecha de origen de la predicción"),
-        yaxis=dict(gridcolor="#263247"),
+        legend={"orientation": "h"},
+        margin={"l": 20, "r": 20, "t": 30, "b": 20},
+        xaxis={"title": "Fecha de origen de la predicción"},
+        yaxis={"gridcolor": "#263247"},
     )
 
     st.plotly_chart(fig_test, use_container_width=True)
@@ -887,6 +889,22 @@ elif pagina == "Informe IA":
         proveedor = None
 
         if modo == "real":
+
+            clave_acceso = os.getenv("AI_ACCESS_PASSWORD", "")
+
+            password = st.text_input(
+                "Contraseña de acceso",
+                type="password",
+            )
+
+            if not clave_acceso or not hmac.compare_digest(
+                password.encode("utf-8"),
+                clave_acceso.encode("utf-8"),
+            ):
+                st.warning(
+                    "El modo real requiere acceso autorizado."
+                )
+                st.stop()
 
             proveedor = st.selectbox(
                 "Proveedor de inteligencia artificial",
