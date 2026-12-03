@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import requests
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -56,7 +57,7 @@ st.sidebar.header("Navegación")
 
 pagina = st.sidebar.radio(
     "Selecciona una sección",
-    ["Inicio", "Análisis de divisas", "Predicciones", "Informe IA"],
+    ["Inicio", "Análisis de divisas", "Predicciones", "Informe IA", "System Health"],
 )
 
 
@@ -1106,4 +1107,185 @@ elif pagina == "Informe IA":
         "Los informes se generan a partir de estadísticas "
         "históricas del mercado y pueden contener errores. "
         "No constituyen recomendaciones de inversión."
+    )
+
+#MONITORIZACIÓN DEL SISTEMA
+
+elif pagina == "System Health":
+
+    st.header("System Health")
+    st.caption("Infrastructure · Monitoring · Data Quality")
+
+    ruta_base = Path(__file__).parent
+    ruta_csv = ruta_base / "datos" / "divisas.csv"
+    ruta_modelo = ruta_base / "modelos" / "divisas_model.joblib"
+    ruta_metricas = ruta_base / "modelos" / "metricas_modelo.csv"
+
+    # Estado general del sistema
+    st.subheader("Infrastructure Status")
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Aplicación", "Online")
+    c2.metric("Dataset", "Disponible" if ruta_csv.exists() else "Error")
+    c3.metric("Modelo ML", "Disponible" if ruta_modelo.exists() else "Error")
+
+    st.divider()
+
+    # Monitorización de datos
+    st.subheader("Data Health")
+
+    if ruta_csv.exists():
+
+        df = pd.read_csv(ruta_csv)
+        df["date"] = pd.to_datetime(df["date"])
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        c1.metric("Registros", f"{len(df):,}")
+        c2.metric("Divisas", df["quote"].nunique())
+        c3.metric("Valores nulos", int(df.isna().sum().sum()))
+        c4.metric("Duplicados", int(df.duplicated().sum()))
+
+        st.caption(
+            f"Última cotización disponible: "
+            f"{df['date'].max():%d/%m/%Y}"
+        )
+
+        calidad = (
+            df.groupby("quote")
+            .size()
+            .reset_index(name="Registros")
+        )
+
+        fig = px.bar(
+            calidad,
+            x="quote",
+            y="Registros",
+            color_discrete_sequence=["#36D9B3"],
+            labels={"quote": "Divisa"},
+        )
+
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#131E30",
+            plot_bgcolor="#131E30",
+            height=350,
+            title="Data Coverage by Currency",
+        )
+
+        st.plotly_chart(fig, width="stretch")
+
+    else:
+        st.error("Dataset no disponible.")
+
+    st.divider()
+
+    # Monitorización del modelo
+    st.subheader("Model Health")
+
+    if ruta_modelo.exists() and ruta_metricas.exists():
+
+        metricas = pd.read_csv(ruta_metricas).iloc[0]
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        c1.metric("Modelos", int(metricas["num_models"]))
+        c2.metric("MAE", f"{metricas['mae']:.4f}")
+        c3.metric("RMSE", f"{metricas['rmse']:.4f}")
+        c4.metric(
+            "Tamaño del modelo",
+            f"{ruta_modelo.stat().st_size / 1024**2:.2f} MB",
+        )
+
+        st.caption(
+            "Métricas obtenidas durante la evaluación histórica."
+        )
+
+    else:
+        st.error("Modelo o métricas no disponibles.")
+
+    st.divider()
+
+    # Monitorización de servicios externos
+    st.subheader("External Services")
+
+    if st.button("Comprobar conexión con Frankfurter", type="primary"):
+
+        try:
+
+            inicio = time.perf_counter()
+
+            respuesta = requests.get(
+                "https://api.frankfurter.dev/v2/rates",
+                params={"base": "EUR", "quotes": "USD"},
+                timeout=10,
+            )
+
+            respuesta.raise_for_status()
+
+            latencia = (time.perf_counter() - inicio) * 1000
+
+            c1, c2, c3 = st.columns(3)
+
+            c1.metric("Frankfurter API", "Online")
+            c2.metric("Código HTTP", respuesta.status_code)
+            c3.metric("Latencia", f"{latencia:.0f} ms")
+
+            logger.info(
+                "Health check Frankfurter: HTTP %s, %.0f ms",
+                respuesta.status_code,
+                latencia,
+            )
+
+            st.success("Conexión establecida correctamente.")
+
+        except requests.RequestException:
+
+            logger.exception("Error en health check de Frankfurter")
+            st.error("No se pudo conectar con Frankfurter.")
+
+    st.divider()
+
+    # Estado de configuración de IA
+    st.subheader("AI Services")
+
+    config = load_config(ai_mode="mock")
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Mock AI", "Disponible")
+
+    c2.metric(
+        "NVIDIA",
+        "Configurado"
+        if config.nvidia_api_key and config.nvidia_model
+        else "No configurado",
+    )
+
+    c3.metric(
+        "OpenAI",
+        "Configurado"
+        if config.openai_api_key and config.openai_model
+        else "No configurado",
+    )
+
+    st.caption(
+        "La configuración de credenciales no garantiza "
+        "la disponibilidad del proveedor externo."
+    )
+
+    st.divider()
+
+    st.subheader("System Monitoring")
+
+    st.info(
+        "El sistema registra las operaciones de ingesta, "
+        "predicción, generación de informes y errores "
+        "mediante el módulo logging de Python."
+    )
+
+    st.caption(
+        f"Última consulta del panel: "
+        f"{pd.Timestamp.now():%d/%m/%Y %H:%M:%S}"
     )
