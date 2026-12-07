@@ -7,6 +7,8 @@ from joblib import dump
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
+from divisas_app.config import load_config
+
 logger = logging.getLogger(__name__)
 
 FEATURES = [
@@ -55,11 +57,16 @@ def prepare_data(df: pd.DataFrame) -> pd.DataFrame:
 
 def train_model(
     input_path: str = "datos/divisas.csv",
-    model_path: str = "modelos/divisas_model.joblib",
+    model_path: str | None = None,
 ) -> dict:
     """Entrena y evalúa modelos de variación de cotizaciones."""
 
+    # Cargamos la ruta del modelo desde la configuración.
+    config = load_config(ai_mode="mock")
+    model_path = model_path or config.model_path
+
     logger.info("Iniciando entrenamiento: %s", input_path)
+    logger.info("Ruta del modelo: %s", model_path)
 
     df = prepare_data(pd.read_csv(input_path))
 
@@ -278,8 +285,10 @@ def train_model(
 
 
 if __name__ == "__main__":
+    config = load_config(ai_mode="mock")
+
     logging.basicConfig(
-        level=logging.INFO,
+        level=config.log_level,
         format="%(asctime)s | %(levelname)s | %(message)s",
     )
 

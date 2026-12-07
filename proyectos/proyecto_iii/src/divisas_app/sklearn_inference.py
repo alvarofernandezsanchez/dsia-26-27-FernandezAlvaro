@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 from joblib import load
 
+from divisas_app.config import load_config
 from divisas_app.train import FEATURES, prepare_features
 
 logger = logging.getLogger(__name__)
@@ -12,12 +13,19 @@ logger = logging.getLogger(__name__)
 
 def predict_next_rates(
     df: pd.DataFrame,
-    model_path: str = "modelos/divisas_model.joblib",
+    model_path: str | None = None,
 ) -> pd.DataFrame:
     """Predice la siguiente cotización mediante su variación."""
 
+    # Cargamos la ruta del modelo desde la configuración.
+    config = load_config(ai_mode="mock")
+    model_path = model_path or config.model_path
+
+    logger.info("Cargando modelo desde: %s", model_path)
+
     if not Path(model_path).exists():
         logger.error("Modelo no encontrado: %s", model_path)
+
         raise FileNotFoundError(
             f"No se encuentra el modelo: {model_path}"
         )

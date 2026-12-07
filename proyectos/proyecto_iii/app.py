@@ -502,9 +502,9 @@ elif pagina == "Predicciones":
     st.caption("Machine Learning · Predictive Intelligence")
 
     ruta_csv = Path(__file__).parent / "datos" / "divisas.csv"
-    ruta_modelo = Path(__file__).parent / "modelos" / "divisas_model.joblib"
-    ruta_test = Path(__file__).parent / "modelos" / "predicciones_test.csv"
-    ruta_metricas = Path(__file__).parent / "modelos" / "metricas_modelo.csv"
+    ruta_modelo = Path(__file__).parent / load_config(ai_mode="mock").model_path
+    ruta_test = ruta_modelo.parent / "predicciones_test.csv"
+    ruta_metricas = ruta_modelo.parent / "metricas_modelo.csv"
 
     # Información general del modelo
     metricas = pd.read_csv(ruta_metricas).iloc[0]
@@ -1014,7 +1014,46 @@ elif pagina == "Informe IA":
 
                 cliente = AIClient(config)
 
-                informe = cliente.generate_report(metricas)
+                ruta_modelo = Path(__file__).parent / config.model_path
+
+                predicciones = predict_next_rates(
+                    df,
+                    model_path=str(ruta_modelo),
+                )
+
+                pares_seleccionados = datos_analisis[
+                    ["base", "quote"]
+                ].drop_duplicates()
+
+                predicciones = predicciones.merge(
+                    pares_seleccionados,
+                    on=["base", "quote"],
+                    how="inner",
+                )
+
+                ruta_evaluacion = (
+                    ruta_modelo.parent / "metricas_por_par.csv"
+                )
+
+                evaluacion = None
+
+                if ruta_evaluacion.exists():
+
+                    evaluacion = pd.read_csv(ruta_evaluacion)
+
+                    evaluacion = evaluacion.merge(
+                        pares_seleccionados,
+                        on=["base", "quote"],
+                        how="inner",
+                    )
+
+                respuesta = cliente.generate_response(
+                    metrics=metricas,
+                    predictions=predicciones,
+                    evaluation=evaluacion,
+                )
+
+                informe = respuesta.content
 
                 duracion = time.perf_counter() - inicio
 
@@ -1118,8 +1157,8 @@ elif pagina == "System Health":
 
     ruta_base = Path(__file__).parent
     ruta_csv = ruta_base / "datos" / "divisas.csv"
-    ruta_modelo = ruta_base / "modelos" / "divisas_model.joblib"
-    ruta_metricas = ruta_base / "modelos" / "metricas_modelo.csv"
+    ruta_modelo = ruta_base / load_config(ai_mode="mock").model_path
+    ruta_metricas = ruta_modelo.parent / "metricas_modelo.csv"
 
     # Estado general del sistema
     st.subheader("Infrastructure Status")

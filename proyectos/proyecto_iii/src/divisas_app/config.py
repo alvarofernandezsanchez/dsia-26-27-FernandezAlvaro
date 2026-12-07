@@ -4,11 +4,9 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-# Cargamos las variables del archivo .env
 load_dotenv()
 
 
-# Clase que almacena la configuración del programa
 @dataclass
 class AppConfig:
     """Guarda los parámetros necesarios para ejecutar el pipeline."""
@@ -20,13 +18,12 @@ class AppConfig:
     nvidia_api_key: str = ""
     nvidia_model: str = ""
     log_level: str = "INFO"
+    model_path: str = "modelos/divisas_model.joblib"
 
 
-# Función que obtiene la configuración del entorno
 def load_config(ai_mode: str | None = None) -> AppConfig:
-    """Lee las variables y permite seleccionar el modo de IA."""
+    """Lee la configuración desde las variables de entorno."""
 
-    # El argumento del CLI tiene prioridad sobre el archivo .env
     config = AppConfig(
         ai_mode=(ai_mode or os.getenv("AI_MODE", "mock")).lower(),
         ai_provider=os.getenv("AI_PROVIDER", "openai").lower(),
@@ -35,6 +32,10 @@ def load_config(ai_mode: str | None = None) -> AppConfig:
         nvidia_api_key=os.getenv("NVIDIA_API_KEY", ""),
         nvidia_model=os.getenv("NVIDIA_MODEL", ""),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        model_path=os.getenv(
+            "MODEL_PATH",
+            "modelos/divisas_model.joblib",
+        ),
     )
 
     if config.ai_mode not in ("mock", "real"):
@@ -49,5 +50,8 @@ def load_config(ai_mode: str | None = None) -> AppConfig:
 
         if config.ai_provider == "nvidia" and not config.nvidia_api_key:
             raise ValueError("Falta NVIDIA_API_KEY")
+
+    if not config.model_path.strip():
+        raise ValueError("MODEL_PATH no puede estar vacío")
 
     return config
