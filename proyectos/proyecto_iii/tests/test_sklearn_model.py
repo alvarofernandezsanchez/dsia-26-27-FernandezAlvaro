@@ -30,17 +30,26 @@ def sample_data(tmp_path):
 
 
 def test_prepare_data(sample_data):
-    """Comprueba que se generan las variables históricas."""
+    """Comprueba las diferencias históricas y el objetivo."""
 
     df, _ = sample_data
     prepared = prepare_data(df)
 
-    assert "rate_lag_1" in prepared.columns
-    assert "rate_lag_2" in prepared.columns
-    assert "rate_lag_3" in prepared.columns
+    assert "delta" in prepared.columns
+    assert "delta_lag_1" in prepared.columns
+    assert "delta_lag_2" in prepared.columns
+    assert "delta_lag_3" in prepared.columns
     assert "target" in prepared.columns
+    assert "target_delta" in prepared.columns
+    assert "target_date" in prepared.columns
+
     assert not prepared.empty
-    assert prepared["target"].notna().all()
+    assert not prepared.isna().any().any()
+
+    expected = prepared["target"] - prepared["rate"]
+
+    assert (prepared["target_delta"] == expected).all()
+    assert (prepared["target_date"] > prepared["date"]).all()
 
 
 def test_train_model(sample_data, tmp_path):

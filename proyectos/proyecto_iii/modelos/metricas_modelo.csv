@@ -1,2 +1,2 @@
-mae,rmse,baseline_mae,num_models,train_rows,test_rows
-0.5575003783166219,2.2449378425509727,0.08322676978818276,13,14326,3588
+mae,rmse,baseline_mae,num_models,train_rows,test_rows,pairs_beating_baseline
+0.08315799605937933,0.33309999768189363,0.08419356815114709,13,14807,3705,3
