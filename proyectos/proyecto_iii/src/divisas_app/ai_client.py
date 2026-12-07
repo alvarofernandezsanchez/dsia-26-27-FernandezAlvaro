@@ -109,8 +109,8 @@ class MockProvider:
                 "",
                 "## Evaluación histórica del modelo",
                 "",
-                "Comparación con el baseline: "
-                "la siguiente cotización es igual a la actual.",
+                ("Comparación con el baseline: "
+                "la siguiente cotización es igual a la actual."),
                 "",
             ])
 
@@ -155,8 +155,8 @@ class MockProvider:
 
             lines.extend([
                 "",
-                f"Random Forest supera al baseline "
-                f"en {better} de {total} pares evaluados.",
+                (f"Random Forest supera al baseline "
+                f"en {better} de {total} pares evaluados."),
             ])
 
         lines.extend([
