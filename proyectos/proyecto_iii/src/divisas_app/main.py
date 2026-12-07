@@ -2,6 +2,8 @@
 import logging
 from pathlib import Path
 
+import pandas as pd
+
 from .ai_client import AIClient
 from .config import load_config
 from .inference import ExchangeRateAnalyzer
@@ -63,6 +65,7 @@ def run_pipeline(
     # 8. Realizamos predicciones con sklearn
     model_path = Path(config.model_path)
     predicciones = None
+    evaluacion = None
 
     if model_path.exists():
         logger.info("Cargando modelo sklearn: %s", model_path)
@@ -81,6 +84,41 @@ def run_pipeline(
             "Predicciones sklearn generadas: %s",
             len(predicciones),
         )
+
+        # Cargamos las métricas históricas de evaluación
+        ruta_evaluacion = (
+            model_path.parent / "metricas_por_par.csv"
+        )
+
+        if ruta_evaluacion.exists():
+
+            evaluacion = pd.read_csv(ruta_evaluacion)
+
+            pares_analizados = report[
+                ["base", "quote"]
+            ].drop_duplicates()
+
+            evaluacion = evaluacion.merge(
+                pares_analizados,
+                on=["base", "quote"],
+                how="inner",
+            )
+
+            evaluacion.to_csv(
+                output / "evaluacion_modelo.csv",
+                index=False,
+            )
+
+            logger.info(
+                "Métricas de evaluación cargadas para %s pares",
+                len(evaluacion),
+            )
+
+        else:
+            logger.warning(
+                "No se encuentran las métricas de evaluación en %s",
+                ruta_evaluacion,
+            )
 
     else:
         logger.warning(
@@ -101,6 +139,7 @@ def run_pipeline(
     respuesta = ai_client.generate_response(
         metrics=report,
         predictions=predicciones,
+        evaluation=evaluacion,
     )
 
     informe_path = output / "informe_ia.md"
