@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas DSIA: proyectos I, II y III</title>
+<meta name="claude:search" content="Guía de estudio para el examen de Desarrollo y Soluciones de IA: modelo de datos (diagrama entidad-relación) y pipeline de datos (flowchart) de los proyectos I, II y III en Mermaid, con el código para copiar, los pasos para construirlos y cómo justificarlos. Parecida a unos apuntes con diagramas renderizados.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: apuntes de examen, claros y sobrios
+   IDEA: cuaderno de estudio con láminas de diagramas
+   PICTURE: los diagramas Mermaid, grandes, sobre lámina blanca
+   COLOUR and TYPE: tinta verde petróleo, acento naranja bici; Space Grotesk + Inter
+   LAYOUT: una columna, índice arriba, cada proyecto con sus dos láminas */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5EF,#10282B);--ink:light-dark(#10282B,#EAF1EF);--soft:light-dark(#4A5A5C,#B9CFCB);--line:light-dark(#DAD7CB,#2C4A4E);--card:light-dark(#FFFFFF,#173539);--acc:#E07A3C;--teal:light-dark(#2B8C7F,#6CC7B8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+p,li{max-width:78ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top h1{font-size:clamp(32px,4.5vw,50px)}.top p{color:light-dark(#BFD8D5,#4A5A5C);font-size:17px}
+.toc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.toc a{flex:none;color:var(--bg);text-decoration:none;border:1.5px solid light-dark(#BFD8D5,#4A5A5C);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px}
+.toc a:hover,.toc a:focus-visible{background:var(--acc);border-color:var(--acc);color:#10282B;outline:none}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Diagramas de los proyectos I, II y III</h1>
+<p>Para el examen: modelo de datos (sencillo, cruce de tablas) y pipeline de datos (lo más riguroso posible), con las mismas convenciones que las soluciones de <code>6_ejemplos_prueba</code>. No hay una única respuesta correcta: lo que puntúa es que el diseño sea coherente y esté justificado.</p>
+<nav class="toc"><a href="#receta">Cómo se construyen</a><a href="#p1">Proyecto I</a><a href="#p2">Proyecto II</a><a href="#p3">Proyecto III</a></nav>
+</div></header>
+
+<style>
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.box h3{font-size:22px}.box ol{margin:0;padding-left:22px}.box li{margin:5px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:'Space Grotesk',Arial,sans-serif}
+td code{white-space:nowrap}
+</style>
+<section class="band" id="receta"><div class="wrap">
+<h2 style="font-size:36px">Cómo se construyen</h2>
+<div class="recipe">
+<div class="box"><h3>Modelo de datos (<code>erDiagram</code>)</h3>
+<ol>
+<li>Una tabla por entidad del enunciado, en mayúsculas.</li>
+<li>Separa <b>hechos</b> (sucesos con fecha y medidas: ventas, viajes, previsiones, acciones) de <b>dimensiones</b> (contexto: producto, estación, fecha).</li>
+<li>Relaciones con cardinalidad: <code>||--o{</code> uno a muchos, <code>||--o|</code> uno a cero-o-uno, <code>||--||</code> uno a uno. El texto tras <code>:</code> es el verbo.</li>
+<li>Atributos clave en <code>{ }</code>: identificador, fecha del evento, medidas y claves foráneas (<code>PK</code>, <code>FK</code>).</li>
+<li>Incluye las tablas de <b>decisión</b> (previsiones, acciones, alertas) con <b>versión de modelo</b>: así se mide el impacto.</li>
+</ol></div>
+<div class="box"><h3>Pipeline (<code>flowchart LR</code>)</h3>
+<table class="stack"><thead><tr><th>Elemento</th><th>Notación</th><th>Significado</th></tr></thead><tbody>
+<tr><td>Proceso</td><td><code>A["texto"]</code></td><td>Transforma o calcula</td></tr>
+<tr><td>Almacenamiento</td><td><code>A[("texto")]</code></td><td>Guarda datos: bronze, silver, gold, cuarentena, resultados</td></tr>
+<tr><td>Control de calidad</td><td><code>A{"texto"}</code></td><td>Se acepta o se rechaza</td></tr>
+<tr><td>Usuario</td><td><code>A(["texto"])</code></td><td>Consumidor final</td></tr>
+<tr><td>Flecha continua</td><td><code>--&gt;</code></td><td>Flujo de datos</td></tr>
+<tr><td>Flecha discontinua</td><td><code>-.-&gt;</code></td><td>Control (orquestador, monitorización) o error (cuarentena, reproceso)</td></tr>
+</tbody></table>
+<p style="margin:12px 0 0;font-size:15px;color:var(--soft)">Orden: fuentes → ingesta (batch o streaming) → bronze → validación (KO a cuarentena y reproceso) → silver → gold → motor de decisión → serving → usuario → feedback. Encima, orquestador y monitorización con flechas discontinuas.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.proj{border-top:1px solid var(--line)}
+.proj>.wrap>h2{font-size:clamp(30px,3.6vw,42px)}
+.lead{color:var(--soft);font-size:17px;margin-bottom:26px}
+.sheet{margin:26px 0 40px}
+.sheet h3{font-size:24px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.sheet h3 span{font:600 14px Inter,Arial,sans-serif;color:var(--acc)}
+.dia{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;min-height:120px;color:#4A5A5C}
+.dia svg{display:block;margin:0 auto;height:auto;max-width:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:16px}
+.cols ul{margin:0;padding-left:20px}.cols li{margin:5px 0}
+.codebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:600 15px Inter,Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--teal);background:transparent;color:var(--ink);cursor:pointer}
+button:hover,button:focus-visible{background:var(--teal);color:var(--bg);outline:none}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:32px}
+pre{background:light-dark(#10282B,#0B1D1F);color:#EAF1EF;border-radius:12px;padding:16px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.ok{color:var(--teal);font-size:14px}
+.hint{margin:0 0 8px;font-size:14px;color:var(--soft)}
+</style>
+
+<section class="band proj" id="p1"><div class="wrap">
+<h2>Proyecto I · Pipeline de ventas y estado de CitiBike</h2>
+<p class="lead">Dos apps en Python orientado a objetos: <code>ventas_app</code> lee <code>ventas.csv</code> y <code>bikes_app</code> descarga el estado de las estaciones de CitiBike NYC (GBFS). Las dos validan fila a fila con excepciones de dominio, calculan métricas y las muestran por CLI.</p>
+
+<div class="sheet"><h3>Modelo de datos <span>cruce de tablas</span></h3>
+<div class="dia" data-code="p1er">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><b>Ventas:</b> esquema en estrella. <code>FACT_VENTAS</code> es el hecho (una fila por venta). Región, producto, cliente y fecha son dimensiones: el CSV las trae como texto en la misma fila, y separarlas evita repetir datos y permite agrupar.</li>
+<li><code>importe = unidades × precio_unitario</code> es una medida derivada: con ella salen el importe total, por región y por producto.</li>
+<li><b>Bicis:</b> el cruce es <code>station_information</code> (datos fijos: nombre, coordenadas, capacidad) con <code>station_status</code> (bicis disponibles ahora) por <code>station_id</code>, uno a uno. Es el <code>pd.merge</code> de <code>update_from_api</code>.</li>
+</ul></div><div><b>Para justificarlo</b><ul>
+<li>Información y estado van en tablas separadas porque cambian a ritmos distintos: la capacidad casi nunca, las bicis cada minuto.</li>
+<li>Si se guardara el histórico del estado, la relación pasaría a uno a muchos (una estación, muchos <em>snapshots</em> con <code>fetched_at</code>). Es justo lo que se hace en el Proyecto III.</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p1er">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p1er"></pre></details>
+</div>
+
+<div class="sheet"><h3>Pipeline de datos <span>batch bajo demanda</span></h3>
+<p class="hint">Diagrama ancho: desliza en horizontal para recorrerlo.</p><div class="dia" data-code="p1fl">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><b>Ingesta batch:</b> el CSV de ventas se deja en <code>Datos/</code>; para las bicis, <code>update_from_api</code> llama a los dos endpoints GBFS, los cruza y guarda <code>bikes.csv</code>.</li>
+<li><b>Validación fila a fila:</b> fechas <code>YYYY-MM-DD</code>, unidades y precios no negativos, coordenadas en rango, bicis ≤ capacidad. Cada fallo lanza una excepción de dominio (<code>InvalidUnitsError</code>, <code>InvalidCoordinatesError</code>…).</li>
+<li>Las filas KO se descartan con un aviso que dice el motivo. Se reprocesa corrigiendo el CSV y relanzando la CLI.</li>
+</ul></div><div><b>Para justificarlo (y qué mejorarías)</b><ul>
+<li>Es batch porque las métricas se piden bajo demanda; no hay ninguna decisión que requiera menos de un minuto.</li>
+<li>Orquestador: la CLI. Control de calidad del código: GitHub Actions ejecuta los tests en cada push y falla con cobertura &lt; 60 %.</li>
+<li>Puntos débiles, que el examen valora que veas: los datos válidos y los rechazados solo viven en memoria o en la consola. Lo riguroso es persistir silver y una cuarentena con motivo, que es lo que se hizo en los proyectos II y III.</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p1fl">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p1fl"></pre></details>
+</div>
+</div></section>
+
+<section class="band proj" id="p2"><div class="wrap">
+<h2>Proyecto II · BikeDemand Ops: previsión horaria de la ciudad</h2>
+<p class="lead">Histórico UCI de Capital Bikeshare (2011-2012, 17.379 horas) → modelo HistGradientBoosting de alquileres por hora → previsión de 48 h con el tiempo de Open-Meteo y los festivos de Nager.Date → horas punta y valles → briefing redactado por un LLM (Nemotron).</p>
+
+<div class="sheet"><h3>Modelo de datos <span>hechos por hora + tablas de decisión</span></h3>
+<div class="dia" data-code="p2er">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><code>DIM_FECHA_HORA</code> es el eje: todas las tablas se cruzan por la hora (<code>ts</code>).</li>
+<li><code>FACT_ALQUILERES_HORA</code> es el histórico con el que se entrena: alquileres (<code>cnt = casual + registered</code>) y el tiempo que hizo.</li>
+<li><code>FACT_TIEMPO_PREVISTO</code> es lo que llega de Open-Meteo para las próximas horas. <code>DIM_FESTIVO</code> marca los días festivos (uno a muchos: un festivo, 24 horas).</li>
+</ul></div><div><b>Para justificarlo</b><ul>
+<li><code>FACT_PREVISION</code> guarda qué predijo cada versión de modelo en cada ejecución. Cruzándola con los alquileres reales se mide el error en producción.</li>
+<li><code>EJECUCION</code> y <code>BRIEFING_IA</code> dan trazabilidad: run_id, estado (<code>ok</code> o <code>degraded</code>), proveedor, modelo y versión del prompt.</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p2er">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p2er"></pre></details>
+</div>
+
+<div class="sheet"><h3>Pipeline de datos <span>batch: entrenamiento bajo demanda, previsión diaria</span></h3>
+<p class="hint">Diagrama ancho: desliza en horizontal para recorrerlo.</p><div class="dia" data-code="p2fl">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><b>Dos ramas:</b> la de <b>entrenamiento</b> (UCI → bronze → validación → silver → gold → modelo) y la de <b>previsión</b> (Open-Meteo y festivos → features → inferencia → motor de decisión → LLM → serving).</li>
+<li><b>Dos gates:</b> la calidad de los datos (<code>error_rate</code> por encima del umbral → exit 1, no se publica) y el R² mínimo del modelo (si no se cumple, no se promociona y se queda el anterior).</li>
+<li>Si falla el LLM, no se cae nada: estado <code>degraded</code> y se publica solo el resumen por reglas.</li>
+</ul></div><div><b>Para justificarlo</b><ul>
+<li>Todo es batch: el histórico es estático y la previsión se pide una vez al día. No hace falta streaming.</li>
+<li>El LLM no predice: solo redacta a partir de agregados calculados por el modelo y las reglas (horas punta, valles, lluvia, festivos).</li>
+<li>Exit codes como contrato: 0 OK, 1 gate, 2 entrada o configuración, 3 dependencia externa caída.</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p2fl">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p2fl"></pre></details>
+</div>
+</div></section>
+
+<section class="band proj" id="p3"><div class="wrap">
+<h2>Proyecto III · BikeDemand Ops en vivo: plan nocturno por estación</h2>
+<p class="lead">Viajes reales de Capital Bikeshare (oct-nov 2026) → modelo de salidas y llegadas por estación y hora → cada noche: estado real de las estaciones (GBFS) + tiempo de 24 h → simulación de stock → traslados, reposiciones y retiradas → parte de Nemotron → API, dashboard en Render.</p>
+
+<div class="sheet"><h3>Modelo de datos <span>estrella sobre la estación</span></h3>
+<div class="dia" data-code="p3er">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><code>DIM_ESTACION</code> es el centro. Su clave es el <code>short_name</code> de GBFS, que es también el <code>station_id</code> de los ficheros de viajes: ese es el cruce entre las dos fuentes.</li>
+<li><code>FACT_VIAJE</code> tiene dos relaciones con la estación: origen y destino. Agregándolo sale <code>FACT_ESTACION_HORA</code> (salidas y llegadas por estación y hora), que es la tabla con la que se entrena.</li>
+<li><code>FACT_ESTADO_ESTACION</code> es la foto GBFS de cada noche: bicis y anclajes ahora.</li>
+</ul></div><div><b>Para justificarlo</b><ul>
+<li>Las tablas de decisión (<code>FACT_PREVISION</code> y <code>FACT_ACCION</code>) cuelgan de <code>EJECUCION</code>, que guarda el run_id y la versión de modelo. Así se puede auditar qué se recomendó y con qué modelo.</li>
+<li>La acción tiene dos claves foráneas a estación (origen y destino del traslado). <code>DIM_REGION</code> permite agrupar el parte por zonas.</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p3er">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p3er"></pre></details>
+</div>
+
+<div class="sheet"><h3>Pipeline de datos <span>batch mensual + batch nocturno</span></h3>
+<p class="hint">Diagrama ancho: desliza en horizontal para recorrerlo.</p><div class="dia" data-code="p3fl">Cargando diagrama…</div>
+<div class="cols"><div><b>Cómo leerlo</b><ul>
+<li><b>Rama mensual (día 6):</b> viajes → bronze (ZIP intacto) → validación (fechas, duración entre 1 min y 24 h, <code>ride_id</code> duplicado) → silver → gold con tiempo, calendario y perfiles → entrenamiento con train / validación / test → gate en validación → registro.</li>
+<li><b>Rama nocturna:</b> snapshot GBFS y tiempo → predicción por estación → motor de decisión → Nemotron → serving en la rama <code>live-data</code> → API y dashboard.</li>
+<li>El gate de datos funciona de verdad: paró una carga con un mes duplicado (38 % de errores).</li>
+</ul></div><div><b>Para justificarlo</b><ul>
+<li><b>Batch y no streaming:</b> los viajes se publican una vez al mes, y el turno de los conductores se planifica por la noche. El estado en vivo se lee una vez por noche (micro-batch).</li>
+<li>Bronze inmutable y ejecuciones idempotentes: se puede reprocesar sin duplicar.</li>
+<li><b>Feedback (mejora):</b> los viajes reales del mes siguiente miden el error del plan y alimentan el reentrenamiento. El siguiente paso sería registrar qué acciones hicieron los conductores (aceptada o rechazada).</li>
+</ul></div></div>
+<div class="codebar"><button data-copy="p3fl">Copiar código Mermaid</button><span class="ok" role="status"></span></div>
+<details><summary>Ver código</summary><pre data-show="p3fl"></pre></details>
+</div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line);color:var(--soft);font-size:15px"><div class="wrap">Para editar un diagrama, pega el código en <a href="https://mermaid.live" style="color:var(--teal)">mermaid.live</a> o en un bloque <code>```mermaid</code> de cualquier <code>.md</code> en GitHub.</div></footer>
+
+<script type="text/plain" id="p1er">erDiagram
+    DIM_REGION   ||--o{ FACT_VENTAS : ""
+    DIM_PRODUCTO ||--o{ FACT_VENTAS : ""
+    DIM_CLIENTE  ||--o{ FACT_VENTAS : "compra"
+    DIM_FECHA    ||--o{ FACT_VENTAS : ""
+    STATION_INFORMATION ||--|| STATION_STATUS : "mismo station_id"
+
+    FACT_VENTAS {
+        date fecha FK
+        string region FK
+        string producto FK
+        string cliente_id FK
+        int unidades
+        float precio_unitario
+        float importe
+    }
+    DIM_REGION {
+        string region PK
+    }
+    DIM_PRODUCTO {
+        string producto PK
+    }
+    DIM_CLIENTE {
+        string cliente_id PK
+    }
+    DIM_FECHA {
+        date fecha PK
+        int mes
+        int anio
+    }
+    STATION_INFORMATION {
+        string station_id PK
+        string name
+        float lat
+        float lon
+        int capacity
+    }
+    STATION_STATUS {
+        string station_id PK
+        int num_bikes_available
+    }</script>
+
+<script type="text/plain" id="p1fl">flowchart LR
+    subgraph FUENTES["Fuentes"]
+        VCSV["Export de ventas<br/>ventas.csv"]
+        INFO["GBFS CitiBike NYC<br/>station_information"]
+        STAT["GBFS CitiBike NYC<br/>station_status"]
+    end
+
+    subgraph INGESTA["Ingesta batch bajo demanda"]
+        COPY["Copia manual<br/>a Datos/"]
+        API["update_from_api<br/>descarga + merge por station_id"]
+    end
+
+    VCSV --> COPY
+    INFO --> API
+    STAT --> API
+
+    COPY --> RAW[("Raw<br/>Datos/ventas.csv<br/>Datos/bikes.csv")]
+    API --> RAW
+    RAW --> LOAD["Loaders<br/>csv.DictReader fila a fila"]
+    LOAD --> DQ{"Validación fila a fila<br/>SalesValidator<br/>BikesValidator"}
+    DQ -- OK --> SILVER[("Registros válidos<br/>tipados, en memoria")]
+    DQ -. KO .-> QUAR[("Filas descartadas<br/>aviso con el motivo")]
+    QUAR -. corregir el CSV .-> REPRO["Reprocesamiento<br/>relanzar la CLI"]
+    REPRO -.-> RAW
+    SILVER --> GOLD["Métricas de negocio<br/>SalesMetrics · BikeMetrics"]
+    GOLD --> OUT["Salida por CLI<br/>importe total, por región y producto<br/>bicis, estaciones vacías, top 5"]
+    OUT --> USER(["Analista"])
+
+    ORQ["Orquestador<br/>CLI: python -m ventas_app / bikes_app"] -.-> INGESTA
+    ORQ -.-> LOAD
+    CI["GitHub Actions CI<br/>pytest en cada push<br/>cobertura mínima 60%"] -.-> DQ
+    CI -.-> GOLD
+    MON["Monitorización<br/>excepciones de dominio<br/>avisos por fila, nº de válidas"] -.-> DQ
+    MON -.-> INGESTA</script>
+
+<script type="text/plain" id="p2er">erDiagram
+    DIM_FECHA_HORA ||--o| FACT_ALQUILERES_HORA : ""
+    DIM_FECHA_HORA ||--o| FACT_TIEMPO_PREVISTO : ""
+    DIM_FESTIVO    ||--o{ DIM_FECHA_HORA : "marca"
+    DIM_FECHA_HORA ||--o{ FACT_PREVISION : ""
+    MODELO         ||--o{ FACT_PREVISION : "genera"
+    EJECUCION      ||--o{ FACT_PREVISION : "produce"
+    EJECUCION      ||--o| BRIEFING_IA : "resume"
+
+    DIM_FECHA_HORA {
+        timestamp ts PK
+        date dteday FK
+        int hr
+        int season
+        int mnth
+        int weekday
+        bool workingday
+        bool holiday
+    }
+    FACT_ALQUILERES_HORA {
+        timestamp ts PK
+        int casual
+        int registered
+        int cnt
+        int weathersit
+        float temp_c
+        float humidity_pct
+        float wind_kmh
+    }
+    FACT_TIEMPO_PREVISTO {
+        timestamp ts PK
+        float temp_c
+        float feels_like_c
+        float humidity_pct
+        float wind_kmh
+        int weathersit
+    }
+    DIM_FESTIVO {
+        date fecha PK
+        string nombre
+    }
+    FACT_PREVISION {
+        string run_id FK
+        timestamp ts FK
+        float pred_cnt
+        string version_modelo FK
+    }
+    MODELO {
+        string version_modelo PK
+        timestamp trained_at
+        string data_hash
+        float r2_test
+        float mae_test
+    }
+    EJECUCION {
+        string run_id PK
+        timestamp generated_at
+        string status
+    }
+    BRIEFING_IA {
+        string run_id FK
+        string provider
+        string model
+        string prompt_version
+        string texto
+        int latency_ms
+    }</script>
+
+<script type="text/plain" id="p2fl">flowchart LR
+    subgraph FUENTES["Fuentes"]
+        UCI["UCI Bike Sharing<br/>hour.csv 2011-2012"]
+        OM["Open-Meteo<br/>previsión horaria"]
+        NAG["Nager.Date<br/>festivos EE. UU."]
+    end
+
+    subgraph INGESTA["Ingesta batch"]
+        FETCH["fetch + load_raw<br/>contrato de 16 columnas"]
+        APIS["Cliente de datos abiertos<br/>timeout, reintentos 429 y 5xx"]
+    end
+
+    UCI --> FETCH
+    OM --> APIS
+    NAG --> APIS
+
+    FETCH --> BRONZE[("Raw / Bronze<br/>data/raw/hour.csv inmutable")]
+    BRONZE --> DQ{"Validación y calidad<br/>rangos, fechas, duplicados<br/>cnt = casual + registered"}
+    DQ -- OK --> SILVER[("Silver<br/>datos validados")]
+    DQ -. KO .-> QUAR[("Cuarentena<br/>rejected.csv + reject_reason")]
+    QUAR -. corrección .-> REPRO["Reprocesamiento<br/>prepare idempotente"]
+    REPRO -.-> DQ
+    DQ -. error_rate alto .-> STOP["Exit 1<br/>no se publica"]
+    SILVER --> GOLD[("Gold<br/>features en °C, %, km/h<br/>+ objetivo cnt")]
+    GOLD --> TRAIN["Entrenamiento<br/>HistGradientBoosting<br/>split temporal + línea base"]
+    TRAIN --> GATE{"Gate<br/>R² mínimo"}
+    GATE -- OK --> REG[("Registro de modelo<br/>joblib + model_card")]
+    GATE -. KO .-> KEEP["Se mantiene<br/>el modelo anterior"]
+
+    APIS --> FEAT["Features de previsión<br/>próximas 48 h"]
+    REG --> PRED["Inferencia + motor de decisión<br/>horas punta, valles<br/>lluvia, festivos"]
+    FEAT --> PRED
+    PRED --> LLM["Borde IA: Nemotron<br/>redacta el briefing"]
+    PRED --> SERV[("Serving: outputs/<br/>forecast.csv, briefing.md<br/>forecast_metrics.json")]
+    LLM --> SERV
+    LLM -. fallo: degraded .-> SERV
+    SERV --> USER(["Equipo de operaciones"])
+
+    ORQ["Orquestador<br/>run-all, cron<br/>GitHub Actions diario"] -.-> INGESTA
+    ORQ -.-> DQ
+    ORQ -.-> TRAIN
+    ORQ -.-> PRED
+    MON["Monitorización<br/>run.log con run_id y latencias<br/>estado de dependencias, exit codes"] -.-> INGESTA
+    MON -.-> DQ
+    MON -.-> GATE
+    MON -.-> LLM</script>
+
+<script type="text/plain" id="p3er">erDiagram
+    DIM_REGION   ||--o{ DIM_ESTACION : "agrupa"
+    DIM_ESTACION ||--o{ FACT_VIAJE : "origen"
+    DIM_ESTACION ||--o{ FACT_VIAJE : "destino"
+    DIM_ESTACION ||--o{ FACT_ESTACION_HORA : ""
+    FACT_TIEMPO_HORA ||--o{ FACT_ESTACION_HORA : "misma hora"
+    DIM_ESTACION ||--o{ FACT_ESTADO_ESTACION : "foto nocturna"
+    DIM_ESTACION ||--o{ FACT_PREVISION : ""
+    DIM_ESTACION ||--o{ FACT_ACCION : "origen o destino"
+    EJECUCION    ||--o{ FACT_PREVISION : "produce"
+    EJECUCION    ||--o{ FACT_ACCION : "propone"
+    EJECUCION    ||--o| PARTE_IA : "resume"
+
+    DIM_ESTACION {
+        string station_id PK
+        string name
+        float lat
+        float lon
+        int capacity
+        string region_id FK
+    }
+    DIM_REGION {
+        string region_id PK
+        string nombre
+    }
+    FACT_VIAJE {
+        string ride_id PK
+        string rideable_type
+        timestamp started_at
+        timestamp ended_at
+        string start_station_id FK
+        string end_station_id FK
+        string member_casual
+    }
+    FACT_ESTACION_HORA {
+        string station_id FK
+        timestamp ts FK
+        int departures
+        int arrivals
+    }
+    FACT_TIEMPO_HORA {
+        timestamp ts PK
+        float temp_c
+        float humidity_pct
+        float wind_kmh
+        int weathersit
+    }
+    FACT_ESTADO_ESTACION {
+        string station_id FK
+        timestamp fetched_at
+        int bikes
+        int docks
+        bool is_renting
+    }
+    FACT_PREVISION {
+        string run_id FK
+        string station_id FK
+        timestamp ts
+        float pred_departures
+        float pred_arrivals
+    }
+    FACT_ACCION {
+        string run_id FK
+        string tipo
+        string from_station_id FK
+        string to_station_id FK
+        int bikes
+        timestamp deadline
+        float priority
+    }
+    EJECUCION {
+        string run_id PK
+        timestamp generated_at
+        string status
+        string version_modelo
+    }
+    PARTE_IA {
+        string run_id FK
+        string model
+        string prompt_version
+        string texto
+    }</script>
+
+<script type="text/plain" id="p3fl">flowchart LR
+    subgraph FUENTES["Fuentes"]
+        TRIPS["Capital Bikeshare<br/>viajes mensuales ZIP"]
+        GBFS["GBFS en vivo<br/>station_information + status"]
+        OMH["Open-Meteo<br/>histórico y previsión 24 h"]
+        NAG["Nager.Date<br/>festivos"]
+    end
+
+    subgraph INGESTA["Ingesta batch"]
+        MB["Batch mensual<br/>fetch-trips idempotente"]
+        NB["Batch nocturno<br/>snapshot GBFS + tiempo"]
+    end
+
+    TRIPS --> MB
+    OMH --> MB
+    NAG --> MB
+    GBFS --> NB
+    OMH --> NB
+    NAG --> NB
+
+    MB --> BRONZE[("Bronze<br/>ZIP de viajes inmutables")]
+    BRONZE --> DQ{"Validación y calidad<br/>fechas, duración 1 min a 24 h<br/>ride_id duplicado"}
+    DQ -- OK --> SILVER[("Silver<br/>salidas y llegadas<br/>por estación y hora")]
+    DQ -. KO .-> QUAR[("Cuarentena<br/>filas + motivo")]
+    QUAR -. corrección .-> REPRO["Reprocesamiento<br/>prepare-trips idempotente"]
+    REPRO -.-> DQ
+    DQ -. error_rate alto .-> STOP["Exit 1, carga bloqueada<br/>ej. mes duplicado 38%"]
+    SILVER --> GOLD[("Gold<br/>+ tiempo + calendario<br/>+ perfiles por estación")]
+    GOLD --> TRAIN["Entrenamiento<br/>2 x HGB Poisson<br/>train / validación / test"]
+    TRAIN --> GATE{"Gate en validación<br/>MAE hasta 1,01 x perfil"}
+    GATE -- OK --> REG[("Registro de modelo<br/>joblib + model card")]
+    GATE -. KO .-> KEEP["Se mantiene<br/>el modelo anterior"]
+
+    NB --> SNAP[("Estado de la noche<br/>bicis, anclajes, tiempo 24 h")]
+    REG --> PRED["Predicción<br/>salidas y llegadas<br/>por estación y hora"]
+    SNAP --> PRED
+    PRED --> ENGINE["Motor de decisión<br/>simula el stock 24 h<br/>traslados, reponer, retirar"]
+    SNAP --> ENGINE
+    ENGINE --> LLM["Nemotron 3.5 Bolt<br/>parte por zona"]
+    ENGINE --> SERV[("Serving: rama live-data<br/>stations, actions, report, run")]
+    LLM --> SERV
+    LLM -. fallo: degraded .-> SERV
+    SERV --> APIX["API FastAPI<br/>api, predict, analyze, health"]
+    APIX --> DASH["Dashboard web<br/>en Render"]
+    DASH --> USER(["Equipo de operaciones"])
+
+    ORQ["Orquestador: GitHub Actions<br/>monthly día 6, nightly, CI"] -.-> MB
+    ORQ -.-> NB
+    ORQ -.-> TRAIN
+    ORQ -.-> ENGINE
+    MON["Monitorización<br/>health, run.json, gates<br/>logs con run_id, dependencias"] -.-> INGESTA
+    MON -.-> DQ
+    MON -.-> GATE
+    MON -.-> LLM
+    MON -.-> APIX</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+  const code = id => document.getElementById(id).textContent.trim();
+  for (const pre of document.querySelectorAll('pre[data-show]')) pre.textContent = code(pre.dataset.show);
+  for (const b of document.querySelectorAll('button[data-copy]')) {
+    b.addEventListener('click', async () => {
+      const st = b.parentElement.querySelector('.ok');
+      try { await navigator.clipboard.writeText(code(b.dataset.copy)); st.textContent = 'Copiado'; }
+      catch (e) { st.textContent = 'No se pudo copiar: ábrelo en "Ver código"'; }
+      setTimeout(() => { st.textContent = ''; }, 2500);
+    });
+  }
+  const boxes = [...document.querySelectorAll('.dia[data-code]')];
+  if (!window.mermaid) {
+    boxes.forEach(d => { d.textContent = 'No se pudo cargar Mermaid: usa "Ver código".'; });
+  } else {
+    mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict',
+      flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: false }, er: { useMaxWidth: false } });
+    (async () => {
+      let n = 0;
+      for (const d of boxes) {
+        try {
+          const { svg } = await mermaid.render('m' + (n++), code(d.dataset.code));
+          d.innerHTML = svg;
+        } catch (e) {
+          d.textContent = 'Error al dibujar este diagrama: ' + (e && e.message ? e.message : e);
+        }
+      }
+    })();
+  }
+}
+</script>
+</body>
+</html>
